@@ -37,9 +37,7 @@ function revokeAll(urls: Record<string, string>): void {
 
 export function App() {
   const [pack, setPack] = useState<Pack>(() => loadPack() ?? defaultPack());
-  const [selectedId, setSelectedId] = useState<string | null>(
-    () => (loadPack() ?? defaultPack()).stickers[0]?.id ?? null,
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [chat, setChat] = useState<ChatLine[]>(GREETING);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [assets, setAssets] = useState<{
@@ -50,7 +48,8 @@ export function App() {
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const selected = pack.stickers.find((s) => s.id === selectedId) ?? null;
+  const selected =
+    pack.stickers.find((s) => s.id === selectedId) ?? pack.stickers[0] ?? null;
   const issues = useMemo(() => validatePack(pack), [pack]);
   const ready = packIsReady(issues);
 
@@ -263,7 +262,7 @@ export function App() {
       <div className="workspace">
         <PackPane
           pack={pack}
-          selectedId={selectedId}
+          selectedId={selected?.id ?? null}
           previews={previews}
           issues={issues}
           onMeta={(patch) => updatePack((c) => ({ ...c, ...patch }))}
@@ -280,6 +279,9 @@ export function App() {
         <Editor
           sticker={selected}
           isCover={!!selected && pack.coverStickerId === selected.id}
+          reservedMeanings={pack.stickers
+            .filter((s) => s.id !== selected?.id)
+            .map((s) => s.meaning)}
           onChange={(patch) => selected && updateSticker(selected.id, patch)}
           onCover={() =>
             selected && updatePack((c) => ({ ...c, coverStickerId: selected.id }))

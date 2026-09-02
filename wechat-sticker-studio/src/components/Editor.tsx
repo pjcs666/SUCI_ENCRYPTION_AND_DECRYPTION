@@ -6,6 +6,7 @@ import { paintSticker, waitForFonts } from "../lib/render";
 interface Props {
   sticker: Sticker | null;
   isCover: boolean;
+  reservedMeanings: string[];
   onChange: (patch: Partial<Sticker>) => void;
   onCover: () => void;
   onDuplicate: () => void;
@@ -15,6 +16,7 @@ interface Props {
 export function Editor({
   sticker,
   isCover,
+  reservedMeanings,
   onChange,
   onCover,
   onDuplicate,
@@ -146,12 +148,14 @@ export function Editor({
                   className={`chip ${sticker.expression === exp.id ? "on" : ""}`}
                   onClick={() => {
                     const prev = EXPRESSIONS.find((e) => e.id === sticker.expression);
+                    const meaningTaken = reservedMeanings.includes(exp.meaning);
                     onChange({
                       expression: exp.id,
                       meaning:
-                        !sticker.meaning || sticker.meaning === prev?.meaning
-                          ? exp.meaning
-                          : sticker.meaning,
+                        meaningTaken ||
+                        (sticker.meaning && sticker.meaning !== prev?.meaning)
+                          ? sticker.meaning
+                          : exp.meaning,
                       caption:
                         !sticker.caption || sticker.caption === prev?.caption
                           ? exp.caption

@@ -576,7 +576,7 @@ export function drawMascot(
     ctx.scale(1.55, 1.55);
     ctx.translate(0, -28);
   }
-  ctx.scale(opts.zoom ?? 1, opts.zoom ?? 1);
+  ctx.scale(opts.zoom ?? 1.06, opts.zoom ?? 1.06);
 
   if (face.pose === "bow") {
     ctx.rotate(0.18);
